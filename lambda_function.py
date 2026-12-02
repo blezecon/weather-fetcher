@@ -1,12 +1,3 @@
-"""
-Weather Fetcher: AWS Lambda behind API Gateway.
-
-    GET /weather?city=Kolkata,IN
-
-Required environment variables:
-    OWM_API_KEY - OpenWeatherMap API key
-"""
-
 import json
 import os
 import urllib.error
@@ -31,10 +22,10 @@ def get_env(name: str) -> str:
 
 def get_city(event: dict[str, Any]) -> str:
     params = event.get("queryStringParameters") or {}
-    city = (params.get("city") or "").strip()
-    if not city:
+    city = params.get("city")
+    if not isinstance(city, str) or not city.strip():
         raise ValueError("Missing 'city' query parameter, e.g. ?city=Kolkata,IN")
-    return city
+    return city.strip()
 
 def fetch_weather(city: str, api_key: str) -> dict[str, Any]:
     query = urllib.parse.urlencode({"q": city, "appid": api_key, "units": "metric"})
